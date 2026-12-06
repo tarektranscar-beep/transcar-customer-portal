@@ -1,0 +1,4 @@
+const CACHE_NAME='tc-offline-shell-v6';
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const c=await caches.open(CACHE_NAME);try{const r=await fetch('/',{cache:'reload'});if(r.ok)await c.put('/',r.clone());}catch(e){}await self.skipWaiting();})());});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('tc-offline-shell-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})());});
+self.addEventListener('fetch',event=>{const q=event.request;if(q.method!=='GET')return;const u=new URL(q.url);if(u.origin!==self.location.origin)return;if(q.mode==='navigate'){event.respondWith((async()=>{const c=await caches.open(CACHE_NAME);try{const r=await fetch(q);if(r.ok)await c.put('/',r.clone());return r;}catch(e){return await c.match('/')||Response.error();}})());}});
